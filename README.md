@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StudyCircle - Collaborative Study Platform for Pakistan
 
-## Getting Started
+StudyCircle is a production-grade educational SaaS platform built for Pakistani students preparing for FSC, BS, CSS, MDCAT, ECAT, and other exams.
 
-First, run the development server:
+## Tech Stack
 
+- **Framework**: Next.js 16.2.4 (App Router)
+- **Auth**: Clerk (@clerk/nextjs)
+- **Database**: Firebase Cloud Firestore
+- **Storage**: Vercel Blob
+- **UI**: Tailwind CSS + shadcn/ui
+- **Icons**: Lucide React
+- **Charts**: Recharts
+- **Validation**: Zod + React Hook Form
+
+## Setup Instructions
+
+### 1. Clerk Setup
+- Enable **Organizations** in Clerk Dashboard.
+- Create a JWT Template named `firebase` with the following claims:
+  ```json
+  {
+    "user_id": "{{user.id}}",
+    "email": "{{user.primary_email_address}}",
+    "org_id": "{{org.id}}",
+    "org_role": "{{org.role}}",
+    "platform_role": "{{user.public_metadata.platformRole}}",
+    "org_slug": "{{org.slug}}"
+  }
+  ```
+- Set `platformRole` in User Public Metadata (default is "student").
+
+### 2. Firebase Setup
+- Create a Firebase project.
+- Enable **Firestore** and **Authentication**.
+- Generate a Service Account Key (JSON) and add it to `.env.local` as `FIREBASE_SERVICE_ACCOUNT_KEY`.
+
+### 3. Vercel Blob
+- Set up a Vercel Blob store and add `BLOB_READ_WRITE_TOKEN` to your environment variables.
+
+### 4. Environment Variables
+Copy `.env.example` to `.env.local` and fill in the values.
+
+### 5. Run Locally
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Deployment (Google Cloud Run)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 1. Build Docker Image
+```bash
+docker build -t gcr.io/[PROJECT_ID]/study-circle .
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 2. Push to Registry
+```bash
+docker push gcr.io/[PROJECT_ID]/study-circle
+```
 
-## Learn More
+### 3. Deploy to Cloud Run
+```bash
+gcloud run deploy study-circle \
+  --image gcr.io/[PROJECT_ID]/study-circle \
+  --platform managed \
+  --region us-central1 \
+  --allow-unauthenticated \
+  --set-env-vars NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=...,CLERK_SECRET_KEY=...
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Features
+- ✅ Multi-tenant Study Groups (Clerk Orgs)
+- ✅ Resource Sharing (Notes, Past Papers)
+- ✅ Threaded Discussions
+- ✅ Virtual Meeting Scheduler
+- ✅ Gamification (Points & Badges)
+- ✅ Task/Assignment Management
+- ✅ Advanced Analytics Dashboard
+- ✅ Platform Admin Panel
